@@ -58,11 +58,35 @@ ul,ol{list-style:none;margin:0;padding:0}
 .tot{font:40px/1 "Bebas Neue",Impact,sans-serif;border:3px solid var(--navy);border-radius:12px;padding:6px 12px 2px;min-width:72px;text-align:center;font-variant-numeric:tabular-nums}
 .bar{grid-column:1/-1;height:10px;border-radius:9px;border:2px solid var(--navy);background:#fffdf8;overflow:hidden}
 .bar i{display:block;height:100%}
-.in{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
-.f7{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 14px;border-radius:12px;border:3px solid var(--navy);background:#fffdf8;font-weight:800;cursor:pointer;user-select:none}
+.in{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
+.in input[type=number]:disabled{opacity:.35}
+.f7{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 12px;border-radius:12px;border:3px solid var(--navy);background:#fffdf8;font-weight:800;cursor:pointer;user-select:none}
 .f7 input{width:22px;height:22px;accent-color:var(--navy);margin:0}
 .f7:has(input:checked){background:var(--red);color:#fff}
+.f7.bust:has(input:checked){background:var(--navy);color:var(--cream)}
 .f7 small{font-size:13px}
+@media(max-width:400px){.f7 small{display:none}}
+.gap{grid-column:1/-1;font-size:14px;font-weight:700;margin-top:-2px}
+td.b{color:#9a927c;font-weight:700}
+#boom{position:fixed;inset:0;z-index:20;display:grid;place-items:center;pointer-events:none;visibility:hidden}
+#boom.go{visibility:visible;animation:pop 1.4s ease-out forwards}
+#boom div{grid-area:1/1;width:min(80vw,340px);aspect-ratio:1;display:grid;place-items:center}
+#boom .o{background:var(--navy)}
+#boom .i{background:var(--yel);transform:scale(.88);font:76px/1 "Bebas Neue",Impact,sans-serif;color:var(--red);-webkit-text-stroke:3px var(--navy)}
+@keyframes pop{0%{transform:scale(.2) rotate(-25deg);opacity:0}25%{transform:scale(1.12) rotate(4deg);opacity:1}40%{transform:scale(1) rotate(0)}80%{opacity:1}100%{opacity:0;transform:scale(1.05)}}
+.ov{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:16px;background:rgba(15,42,77,.78);overflow:hidden}
+.ov[hidden]{display:none}
+.wcard{position:relative;width:100%;max-width:420px;text-align:center;padding:24px 18px 18px}
+.wk{display:inline-block;margin:-46px 0 6px;background:var(--red);color:#fff;border:3px solid var(--navy);box-shadow:4px 4px 0 var(--navy);font:34px/1 "Bebas Neue",Impact,sans-serif;padding:6px 20px 2px;transform:rotate(-3deg)}
+#wt{font-size:60px;margin:6px 0 0;overflow-wrap:anywhere}
+#ws{margin:0 0 14px;font-weight:700}
+#rank li{display:flex;align-items:center;gap:10px;padding:8px 4px;border-top:2px solid #e8dfc6;font-weight:700;text-align:start}
+#rank li span:nth-child(3){flex:1}
+#rank b{font:26px/1 "Bebas Neue",Impact,sans-serif;border:2px solid var(--navy);border-radius:10px;padding:4px 8px 0;min-width:52px;text-align:center}
+#wnew{width:100%;margin-top:12px}
+#confetti i{position:absolute;top:-20px;width:9px;height:15px;border:1.5px solid var(--navy);animation:fall linear 2}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@media(prefers-reduced-motion:reduce){#boom.go{animation:none}#confetti{display:none}}
 #msg{text-align:center;font:30px/1.1 "Bebas Neue",Impact,sans-serif;background:var(--yel);border:3px solid var(--navy);box-shadow:5px 5px 0 var(--navy);padding:12px 16px 8px;margin:0 0 18px;transform:rotate(-1.5deg)}
 #msg:empty{display:none}
 .note{color:var(--on);font-weight:500;font-size:14px;margin:14px 4px 0;text-align:center}
@@ -99,11 +123,23 @@ td.f{color:var(--red);font-weight:800}
     <div id="msg" role="status"></div>
     <ol id="board"></ol>
     <button id="save" class="big">Ronde opslaan</button>
-    <p class="note">Leeg veld telt als 0 (bust). Tik op een naam om die speler de ronde te laten beginnen.</p>
+    <p class="note">Leeg veld telt als 0. Tik op een naam om die speler de ronde te laten beginnen.</p>
     <div class="row"><button id="undo">↶ Laatste ronde terug</button><button id="reset">Nieuw spel</button></div>
     <details id="hist"><summary>Rondes</summary><div class="card scroll"><table id="tbl"></table></div></details>
   </section>
 </main>
+<div id="boom" aria-hidden="true"><div class="o"></div><div class="i">Flip 7!</div></div>
+<div id="win" class="ov" hidden role="dialog" aria-modal="true" aria-labelledby="wt">
+  <div id="confetti" aria-hidden="true"></div>
+  <div class="card wcard">
+    <p class="wk">Winnaar!</p>
+    <h2 id="wt"></h2>
+    <p id="ws"></p>
+    <ol id="rank"></ol>
+    <button id="wclose" class="big">Bekijk stand</button>
+    <button id="wnew">Nieuw spel</button>
+  </div>
+</div>
 <script>
 {
 const K='flip7-score-v1';
@@ -116,14 +152,33 @@ let S=null;
 try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
 if(!S||!Array.isArray(S.names))S={names:['',''],target:200,start:0,rounds:null,draft:[]};
 const store=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
-const blank=()=>S.names.map(()=>({p:'',f:false}));
-const pts=r=>(parseInt(r.p)||0)+(r.f?15:0);
+const blank=()=>S.names.map(()=>({p:'',f:false,b:false}));
+const pts=r=>r.b?0:(parseInt(r.p)||0)+(r.f?15:0);
 const totals=()=>S.names.map((_,i)=>S.rounds.reduce((t,r)=>t+pts(r[i]),0));
 const starter=()=>(S.start+S.rounds.length)%S.names.length;
 // winnaars: null zolang niemand het doel haalt; bij gelijkstand bovenaan meerdere
 const leaders=t=>{const m=Math.max(...t);return m<S.target?null:t.flatMap((v,i)=>v===m?[i]:[])};
-console.assert(pts({p:'30',f:true})===45&&pts({p:'',f:false})===0,'pts');
-let armed=0;
+console.assert(pts({p:'30',f:true})===45&&pts({p:'',f:false})===0&&pts({p:'30',f:true,b:true})===0,'pts');
+let armed=0,bt=0;
+// starburst-vorm voor het Flip 7-moment: 14 punten, afwisselend buiten- en binnenstraal
+const star=[...Array(28)].map((_,k)=>{const a=k*Math.PI/14,r=k%2?36:50;return `${50+r*Math.cos(a)}% ${50+r*Math.sin(a)}%`}).join(',');
+document.querySelectorAll('#boom div').forEach(el=>el.style.clipPath=`polygon(${star})`);
+function boom(){
+  const el=$('boom');el.classList.remove('go');void el.offsetWidth;el.classList.add('go');
+  try{navigator.vibrate&&navigator.vibrate([80,40,160])}catch(e){}
+  clearTimeout(bt);bt=setTimeout(()=>el.classList.remove('go'),1400);
+}
+function showWin(){
+  const t=totals(),order=t.map((v,i)=>i).sort((a,b)=>t[b]-t[a]),w=order[0];
+  $('wt').textContent=S.names[w];
+  $('ws').textContent=`met ${t[w]} punten na ${S.rounds.length} rondes`;
+  $('rank').innerHTML=order.map((i,k)=>`<li><span>${k+1}.</span><span class="dot" style="background:${col(i)}"></span><span>${esc(S.names[i])}</span><b style="background:${col(i)}">${t[i]}</b></li>`).join('');
+  const C=['#1FB5B3','#FFC83D','#F55F5F','#8A63D2'];
+  $('confetti').innerHTML=[...Array(40)].map((_,k)=>`<i style="left:${Math.random()*100}%;background:${C[k%4]};animation-duration:${2.4+Math.random()*2}s;animation-delay:${Math.random()*1.5}s"></i>`).join('');
+  $('win').hidden=false;$('wclose').focus();
+}
+const hideWin=()=>{$('win').hidden=true;$('confetti').innerHTML=''};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('win').hidden)hideWin()});
 
 function render(){
   const on=!!S.rounds;
@@ -141,23 +196,26 @@ function board(){
   if(S.draft.length!==S.names.length)S.draft=blank();
   $('sub').textContent=done?`Afgelopen na ${n} rondes`:`Ronde ${n+1} · tot ${S.target} punten`;
   $('msg').textContent=!w?'':done?`${S.names[w[0]]} wint met ${t[w[0]]} punten!`:`Gelijkspel op ${t[w[0]]}: nog een ronde!`;
+  const lead=t.indexOf(top),shared=t.filter(v=>v===top).length>1;
+  const gap=i=>t[i]>=S.target?'':(t[i]===top?(top>0?(shared?'Gedeeld leider · ':'Leider · '):''):`${top-t[i]} achter ${esc(S.names[lead])} · `)+`nog ${S.target-t[i]} tot de finish`;
   $('board').innerHTML=S.names.map((nm,i)=>{const d=S.draft[i];return `<li class="p${i===st&&!done?' st':''}${done&&w[0]===i?' win':''}">
     <button class="who" data-start="${i}" aria-label="${esc(nm)}${i===st?', begint deze ronde':', laat deze speler beginnen'}">${top>0&&t[i]===top?CROWN:`<span class="dot" style="background:${col(i)}"></span>`}<span>${esc(nm)}</span>${i===st&&!done?'<span class="chip">begint</span>':''}</button>
     <span class="tot" style="background:${col(i)}">${t[i]}</span>
     <div class="bar" aria-hidden="true"><i style="width:${Math.min(100,t[i]/S.target*100)}%;background:${col(i)}"></i></div>
-    ${done?'':`<div class="in"><input type="number" id="r${i}" data-r="${i}" inputmode="numeric" min="0" placeholder="0" value="${esc(d.p)}" aria-label="Punten deze ronde voor ${esc(nm)}"><label class="f7"><input type="checkbox" data-f="${i}"${d.f?' checked':''}>Flip 7 <small>+15</small></label></div>`}
+    ${done?'':`<div class="gap">${gap(i)}</div><div class="in"><input type="number" id="r${i}" data-r="${i}" inputmode="numeric" min="0" placeholder="0" value="${esc(d.p)}"${d.b?' disabled':''} aria-label="Punten deze ronde voor ${esc(nm)}"><label class="f7"><input type="checkbox" data-f="${i}"${d.f?' checked':''}>Flip 7 <small>+15</small></label><label class="f7 bust"><input type="checkbox" data-b="${i}"${d.b?' checked':''}>Bust</label></div>`}
   </li>`}).join('');
   $('save').hidden=!!done;
   $('undo').disabled=!n;
   $('hist').hidden=!n;
-  $('tbl').innerHTML=`<thead><tr><th>Ronde</th>${S.names.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${S.rounds.map((r,k)=>`<tr><td>${k+1}</td>${r.map(c=>`<td${c.f?' class="f" title="Flip 7"':''}>${pts(c)}</td>`).join('')}</tr>`).join('')}</tbody><tfoot><tr><td>Totaal</td>${t.map(v=>`<td>${v}</td>`).join('')}</tr></tfoot>`;
+  $('tbl').innerHTML=`<thead><tr><th>Ronde</th>${S.names.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${S.rounds.map((r,k)=>`<tr><td>${k+1}</td>${r.map(c=>c.b?'<td class="b">bust</td>':`<td${c.f?' class="f" title="Flip 7"':''}>${pts(c)}</td>`).join('')}</tr>`).join('')}</tbody><tfoot><tr><td>Totaal</td>${t.map(v=>`<td>${v}</td>`).join('')}</tr></tfoot>`;
 }
 
 document.addEventListener('input',e=>{
   const d=e.target.dataset;
   if(d.n!==undefined)S.names[d.n]=e.target.value;
   else if(d.r!==undefined)S.draft[d.r].p=e.target.value;
-  else if(d.f!==undefined)S.draft[d.f].f=e.target.checked;
+  else if(d.f!==undefined){const x=S.draft[d.f];x.f=e.target.checked;if(x.f){x.b=false;render();boom();}}
+  else if(d.b!==undefined){const x=S.draft[d.b];x.b=e.target.checked;if(x.b)x.f=false;render();}
   else if(e.target.id==='target')S.target=e.target.value;
   else return;
   store();
@@ -175,8 +233,13 @@ document.addEventListener('click',e=>{
     $('err').textContent='';
     Object.assign(S,{names,target:tg,start:0,rounds:[]});S.draft=blank();render();
   }
-  else if(b.id==='save'){S.rounds.push(S.draft.map(x=>({p:Math.max(0,parseInt(x.p)||0),f:x.f})));S.draft=blank();render();scrollTo({top:0});}
-  else if(b.id==='undo'){S.draft=S.rounds.pop().map(x=>({p:String(x.p),f:x.f}));render();}
+  else if(b.id==='save'){
+    S.rounds.push(S.draft.map(x=>({p:x.b?0:Math.max(0,parseInt(x.p)||0),f:!x.b&&x.f,b:!!x.b})));S.draft=blank();render();scrollTo({top:0});
+    const w=leaders(totals());if(w&&w.length===1)showWin();
+  }
+  else if(b.id==='undo'){S.draft=S.rounds.pop().map(x=>({p:x.b?'':String(x.p),f:x.f,b:!!x.b}));render();}
+  else if(b.id==='wclose')hideWin();
+  else if(b.id==='wnew'){hideWin();S.rounds=null;S.draft=[];render();}
   else if(b.id==='reset'){
     if(!armed){b.textContent='Zeker? Tik nog eens';b.classList.add('armed');armed=setTimeout(()=>{armed=0;b.textContent='Nieuw spel';b.classList.remove('armed')},3000);return;}
     clearTimeout(armed);armed=0;b.textContent='Nieuw spel';b.classList.remove('armed');S.rounds=null;S.draft=[];render();

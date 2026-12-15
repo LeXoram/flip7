@@ -1,5 +1,5 @@
 ﻿// Nieuwe versie uitbrengen: verhoog dit nummer. Zonder wijziging in dit bestand vindt "Zoek update" niets.
-const C = 'flip7-v3';
+const C = 'flip7-v4';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => e.waitUntil(
