@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flip 7 score</title>
+<meta name="claude:search" content="Scorebord voor het kaartspel Flip 7, bedoeld voor één telefoon aan tafel. Je vult per ronde de punten van elke speler in, met een knop voor de Flip 7-bonus van 15 punten, en het telt de totalen op tot een instelbaar doel. Het laat zien wie de ronde begint, wie leidt en wie wint. Retro-gameshowstijl met een turquoise zonnestralenachtergrond, crèmekleurige kaarten met donkerblauwe randen, gekleurde scorechips en een lintbanner als titel.">
+<meta name="theme-color" content="#0F2A4D">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--cream:#F9F3E3;--teal:#1FB5B3;--yel:#FFC83D;--red:#F55F5F;--pur:#8A63D2;--navy:#0F2A4D;
+--bg:light-dark(#1FB5B3,#0F2A4D);--ray:light-dark(#3cc4c2,#173a66);--on:light-dark(#0F2A4D,#F9F3E3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;color:var(--navy);font:16px/1.45 Montserrat,system-ui,sans-serif;overflow-x:clip;
+background:repeating-conic-gradient(from 0deg at 50% 0,var(--ray) 0 6deg,var(--bg) 6deg 12deg) fixed,var(--bg)}
+.scroll{overflow-x:auto}
+header,main{max-width:600px;margin:0 auto;padding:0 16px}
+header{padding-top:26px;padding-bottom:18px;text-align:center}
+.ribbon{display:inline-flex;align-items:center;gap:12px;background:var(--cream);border:3px solid var(--navy);box-shadow:5px 5px 0 var(--navy);padding:4px 22px 0;transform:rotate(-3deg)}
+h1{font:48px/1.05 "Bebas Neue",Impact,sans-serif;margin:0}
+h1 em{font-style:normal;color:var(--red)}
+#sub{display:inline-block;margin:14px 0 0;background:var(--navy);color:var(--cream);border-radius:99px;padding:3px 14px;font-weight:700;font-size:15px}
+main{padding-bottom:44px}
+.card,.p{color-scheme:light}
+.card{background:var(--cream);border:3px solid var(--navy);border-radius:18px;box-shadow:0 5px 0 var(--navy);padding:16px}
+h2{font:30px/1 "Bebas Neue",Impact,sans-serif;margin:0 0 12px}
+.lbl{display:block;font-weight:700;margin:18px 0 6px}
+input,button{font:inherit;font-size:16px}
+input[type=text],input[type=number]{width:100%;min-height:48px;border:3px solid var(--navy);border-radius:12px;padding:8px 12px;background:#fffdf8;color:var(--navy);font-weight:700;font-size:18px}
+input:focus-visible,button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+button{min-height:48px;border:3px solid var(--navy);border-radius:14px;padding:6px 16px;cursor:pointer;font-weight:800;color:var(--navy);background:var(--cream);box-shadow:0 4px 0 var(--navy)}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--navy)}
+button:disabled{opacity:.5;cursor:default;transform:none}
+.big{width:100%;background:var(--yel);font:28px/1 "Bebas Neue",Impact,sans-serif;min-height:58px;margin-top:18px;display:flex;justify-content:center;align-items:center;gap:10px}
+.big::after{content:"›";font-size:34px;line-height:0}
+ul,ol{list-style:none;margin:0;padding:0}
+#names li{display:flex;gap:8px;margin-bottom:10px;align-items:center}
+.dot{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--navy)}
+.x{flex:none;width:48px;padding:0;font-size:24px;box-shadow:none}
+#err{color:var(--red);font-weight:800;margin:10px 0 0}
+#err:empty{display:none}
+.upd{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:18px 0 0;font-size:14px;font-weight:700}
+.upd[hidden]{display:none}
+.small{min-height:44px;font-size:14px;box-shadow:0 3px 0 var(--navy)}
+#board{display:grid;gap:14px}
+.p{background:var(--cream);border:3px solid var(--navy);border-radius:18px;box-shadow:0 5px 0 var(--navy);padding:12px 14px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 12px}
+.p.st{box-shadow:0 5px 0 var(--navy),0 0 0 4px var(--yel) inset}
+.p.win{background:var(--yel)}
+.who{background:none;border:0;box-shadow:none;padding:0 4px;text-align:start;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-inline-start:-4px;font-size:20px}
+.who:active{transform:none}
+.who svg{flex:none}
+.chip{border:2px solid var(--navy);border-radius:99px;padding:0 10px;font-size:13px;font-weight:800;line-height:24px;background:var(--yel)}
+.tot{font:40px/1 "Bebas Neue",Impact,sans-serif;border:3px solid var(--navy);border-radius:12px;padding:6px 12px 2px;min-width:72px;text-align:center;font-variant-numeric:tabular-nums}
+.bar{grid-column:1/-1;height:10px;border-radius:9px;border:2px solid var(--navy);background:#fffdf8;overflow:hidden}
+.bar i{display:block;height:100%}
+.in{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+.f7{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 14px;border-radius:12px;border:3px solid var(--navy);background:#fffdf8;font-weight:800;cursor:pointer;user-select:none}
+.f7 input{width:22px;height:22px;accent-color:var(--navy);margin:0}
+.f7:has(input:checked){background:var(--red);color:#fff}
+.f7 small{font-size:13px}
+#msg{text-align:center;font:30px/1.1 "Bebas Neue",Impact,sans-serif;background:var(--yel);border:3px solid var(--navy);box-shadow:5px 5px 0 var(--navy);padding:12px 16px 8px;margin:0 0 18px;transform:rotate(-1.5deg)}
+#msg:empty{display:none}
+.note{color:var(--on);font-weight:500;font-size:14px;margin:14px 4px 0;text-align:center}
+.row{display:flex;gap:12px;margin-top:16px;flex-wrap:wrap}
+.row button{flex:1 1 140px}
+#reset.armed{background:var(--red);color:#fff}
+details{margin-top:18px}
+summary{cursor:pointer;font:26px/1 "Bebas Neue",Impact,sans-serif;color:var(--on);min-height:44px;display:flex;align-items:center}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;text-align:end;border-bottom:2px solid #e8dfc6;white-space:nowrap}
+th{font-weight:800}
+th:first-child,td:first-child{text-align:start}
+tfoot td{font-weight:800;border:0}
+td.f{color:var(--red);font-weight:800}
+</style>
+</head>
+<body>
+<header>
+  <div class="ribbon"><svg width="34" height="40" viewBox="0 0 34 40" aria-hidden="true"><rect x="7" y="3" width="24" height="34" rx="5" fill="#8A63D2" stroke="#0F2A4D" stroke-width="2.5" transform="rotate(12 19 20)"/><rect x="3" y="3" width="24" height="34" rx="5" fill="#fff" stroke="#0F2A4D" stroke-width="2.5"/><text x="15" y="30" text-anchor="middle" font-family="Bebas Neue,Impact,sans-serif" font-size="26" fill="#F55F5F">7</text></svg><h1>Flip <em>7</em> score</h1></div>
+  <div><p id="sub">Nieuw spel</p></div>
+</header>
+<main>
+  <section id="setup" class="card">
+    <h2>Spelers</h2>
+    <ul id="names"></ul>
+    <button id="add">+ Speler toevoegen</button>
+    <label class="lbl" for="target">Spelen tot</label>
+    <input id="target" type="number" inputmode="numeric" min="1" value="200">
+    <p id="err"></p>
+    <button id="go" class="big">Start spel</button>
+    <p class="upd" id="upd" hidden><span id="ver"></span><button id="chk" class="small">Zoek update</button></p>
+  </section>
+  <section id="game" hidden>
+    <div id="msg" role="status"></div>
+    <ol id="board"></ol>
+    <button id="save" class="big">Ronde opslaan</button>
+    <p class="note">Leeg veld telt als 0 (bust). Tik op een naam om die speler de ronde te laten beginnen.</p>
+    <div class="row"><button id="undo">↶ Laatste ronde terug</button><button id="reset">Nieuw spel</button></div>
+    <details id="hist"><summary>Rondes</summary><div class="card scroll"><table id="tbl"></table></div></details>
+  </section>
+</main>
+<script>
+{
+const K='flip7-score-v1';
+const COL=['#1FB5B3','#8A63D2','#F55F5F','#FFC83D'];
+const col=i=>COL[i%COL.length];
+const CROWN='<svg width="24" height="20" viewBox="0 0 24 20" aria-label="Leider"><path d="M2 6l5 5 5-8 5 8 5-5-2 12H4z" fill="#FFC83D" stroke="#0F2A4D" stroke-width="2" stroke-linejoin="round"/></svg>';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let S=null;
+try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+if(!S||!Array.isArray(S.names))S={names:['',''],target:200,start:0,rounds:null,draft:[]};
+const store=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const blank=()=>S.names.map(()=>({p:'',f:false}));
+const pts=r=>(parseInt(r.p)||0)+(r.f?15:0);
+const totals=()=>S.names.map((_,i)=>S.rounds.reduce((t,r)=>t+pts(r[i]),0));
+const starter=()=>(S.start+S.rounds.length)%S.names.length;
+// winnaars: null zolang niemand het doel haalt; bij gelijkstand bovenaan meerdere
+const leaders=t=>{const m=Math.max(...t);return m<S.target?null:t.flatMap((v,i)=>v===m?[i]:[])};
+console.assert(pts({p:'30',f:true})===45&&pts({p:'',f:false})===0,'pts');
+let armed=0;
+
+function render(){
+  const on=!!S.rounds;
+  $('setup').hidden=on;$('game').hidden=!on;
+  on?board():setup();
+  store();
+}
+function setup(){
+  $('sub').textContent='Nieuw spel';
+  $('names').innerHTML=S.names.map((n,i)=>`<li><span class="dot" style="background:${col(i)}"></span><input type="text" id="n${i}" data-n="${i}" value="${esc(n)}" placeholder="Speler ${i+1}" aria-label="Naam speler ${i+1}" autocomplete="off"><button class="x" data-del="${i}" aria-label="Verwijder speler ${i+1}">×</button></li>`).join('');
+  $('target').value=S.target;
+}
+function board(){
+  const t=totals(),st=starter(),w=leaders(t),n=S.rounds.length,done=w&&w.length===1,top=Math.max(...t);
+  if(S.draft.length!==S.names.length)S.draft=blank();
+  $('sub').textContent=done?`Afgelopen na ${n} rondes`:`Ronde ${n+1} · tot ${S.target} punten`;
+  $('msg').textContent=!w?'':done?`${S.names[w[0]]} wint met ${t[w[0]]} punten!`:`Gelijkspel op ${t[w[0]]}: nog een ronde!`;
+  $('board').innerHTML=S.names.map((nm,i)=>{const d=S.draft[i];return `<li class="p${i===st&&!done?' st':''}${done&&w[0]===i?' win':''}">
+    <button class="who" data-start="${i}" aria-label="${esc(nm)}${i===st?', begint deze ronde':', laat deze speler beginnen'}">${top>0&&t[i]===top?CROWN:`<span class="dot" style="background:${col(i)}"></span>`}<span>${esc(nm)}</span>${i===st&&!done?'<span class="chip">begint</span>':''}</button>
+    <span class="tot" style="background:${col(i)}">${t[i]}</span>
+    <div class="bar" aria-hidden="true"><i style="width:${Math.min(100,t[i]/S.target*100)}%;background:${col(i)}"></i></div>
+    ${done?'':`<div class="in"><input type="number" id="r${i}" data-r="${i}" inputmode="numeric" min="0" placeholder="0" value="${esc(d.p)}" aria-label="Punten deze ronde voor ${esc(nm)}"><label class="f7"><input type="checkbox" data-f="${i}"${d.f?' checked':''}>Flip 7 <small>+15</small></label></div>`}
+  </li>`}).join('');
+  $('save').hidden=!!done;
+  $('undo').disabled=!n;
+  $('hist').hidden=!n;
+  $('tbl').innerHTML=`<thead><tr><th>Ronde</th>${S.names.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${S.rounds.map((r,k)=>`<tr><td>${k+1}</td>${r.map(c=>`<td${c.f?' class="f" title="Flip 7"':''}>${pts(c)}</td>`).join('')}</tr>`).join('')}</tbody><tfoot><tr><td>Totaal</td>${t.map(v=>`<td>${v}</td>`).join('')}</tr></tfoot>`;
+}
+
+document.addEventListener('input',e=>{
+  const d=e.target.dataset;
+  if(d.n!==undefined)S.names[d.n]=e.target.value;
+  else if(d.r!==undefined)S.draft[d.r].p=e.target.value;
+  else if(d.f!==undefined)S.draft[d.f].f=e.target.checked;
+  else if(e.target.id==='target')S.target=e.target.value;
+  else return;
+  store();
+});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const d=b.dataset;
+  if(d.del!==undefined){S.names.splice(+d.del,1);if(!S.names.length)S.names.push('');render();}
+  else if(d.start!==undefined){const n=S.names.length;S.start=((+d.start-S.rounds.length)%n+n)%n;render();}
+  else if(b.id==='add'){S.names.push('');render();$('n'+(S.names.length-1)).focus();}
+  else if(b.id==='go'){
+    const names=S.names.map(x=>x.trim()).filter(Boolean),tg=parseInt($('target').value);
+    if(names.length<2){$('err').textContent='Vul minstens twee namen in.';return;}
+    if(!(tg>0)){$('err').textContent='Vul een doel groter dan 0 in.';return;}
+    $('err').textContent='';
+    Object.assign(S,{names,target:tg,start:0,rounds:[]});S.draft=blank();render();
+  }
+  else if(b.id==='save'){S.rounds.push(S.draft.map(x=>({p:Math.max(0,parseInt(x.p)||0),f:x.f})));S.draft=blank();render();scrollTo({top:0});}
+  else if(b.id==='undo'){S.draft=S.rounds.pop().map(x=>({p:String(x.p),f:x.f}));render();}
+  else if(b.id==='reset'){
+    if(!armed){b.textContent='Zeker? Tik nog eens';b.classList.add('armed');armed=setTimeout(()=>{armed=0;b.textContent='Nieuw spel';b.classList.remove('armed')},3000);return;}
+    clearTimeout(armed);armed=0;b.textContent='Nieuw spel';b.classList.remove('armed');S.rounds=null;S.draft=[];render();
+  }
+});
+render();
+// offline-cache + updates voor de geïnstalleerde app; in een sandbox (artifact) mag dit falen en blijft de knop verborgen
+let reg=null,wantReload=false;
+const showVer=()=>caches.keys().then(k=>{const v=k.find(x=>x.startsWith('flip7-'));$('ver').textContent=v?'Versie '+v.slice(6):''}).catch(()=>{});
+try{
+  navigator.serviceWorker.register('sw.js').then(r=>{reg=r;$('upd').hidden=false;showVer()}).catch(()=>{});
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(wantReload)location.reload();else showVer()});
+}catch(e){}
+$('chk').addEventListener('click',()=>{
+  const b=$('chk'),reset=t=>{b.textContent=t;setTimeout(()=>{b.textContent='Zoek update';b.disabled=false},2500)};
+  b.disabled=true;b.textContent='Zoeken…';
+  reg.update().then(()=>{
+    if(reg.installing||reg.waiting){wantReload=true;b.textContent='Bijwerken…'}
+    else reset('Je hebt de nieuwste');
+  }).catch(()=>reset('Geen verbinding'));
+});
+}
+</script>
+</body>
+</html>
